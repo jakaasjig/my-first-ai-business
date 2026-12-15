@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reseller Profit Calculator</title>
+
+    <style>
+        :root {
+            --navy: #0f172a;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --background: #f3f6fb;
+            --border: #dfe6ef;
+            --muted: #64748b;
+            --green: #16803c;
+            --red: #b42318;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 20px;
+            display: grid;
+            place-items: center;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--navy);
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 32%),
+                var(--background);
+        }
+
+        .container {
+            width: min(100%, 900px);
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+
+        .calculator-header {
+            padding: 28px 36px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #edf1f7;
+        }
+
+        .header-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--blue), #4f46e5);
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--navy);
+            font-size: clamp(24px, 5vw, 30px);
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .calculator-form {
+            padding: 32px 36px 36px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 280px;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            padding: 10px 12px 10px 32px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: #ffffff;
+            color: var(--navy);
+            font: inherit;
+            font-size: 15px;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        button {
+            width: 100%;
+            height: 48px;
+            margin-top: 22px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--blue);
+            color: #ffffff;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.18);
+            transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        button:hover {
+            background: var(--blue-dark);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.24);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result {
+            min-height: 0;
+            padding: 0;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            transition: all 180ms ease;
+        }
+
+        #result.has-result {
+            min-height: 100%;
+            padding: 28px 20px;
+            border: 1px solid #dbe8df;
+            background: #f6fbf8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #result.loss {
+            border-color: #f1d5d2;
+            background: #fff7f6;
+        }
+
+        .result-profit {
+            display: block;
+            color: var(--green);
+            font-size: clamp(26px, 4vw, 36px);
+            line-height: 1.25;
+        }
+
+        #result.loss .result-profit {
+            color: var(--red);
+        }
+
+        .result-margin {
+            display: block;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 16px;
+                place-items: start center;
+            }
+
+            .calculator-header {
+                padding: 24px 20px 20px;
+                align-items: flex-start;
+            }
+
+            .calculator-form {
+                padding: 20px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #result.has-result {
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header class="calculator-header">
+            <div class="header-icon" aria-hidden="true">£</div>
+            <h1>Reseller Profit Calculator</h1>
+            <p class="subtitle">Calculate your profit on every sale.</p>
+        </header>
+
+        <main class="calculator-form">
+            <div class="dashboard-grid">
+                <div class="input-panel">
+                    <div class="input-grid">
+                        <div class="field">
+                            <label for="buying">Buying price</label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol" aria-hidden="true">£</span>
+                                <input type="number" id="buying" placeholder="5.00" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="selling">Selling price</label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol" aria-hidden="true">£</span>
+                                <input type="number" id="selling" placeholder="20.00" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="postage">Postage cost</label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol" aria-hidden="true">£</span>
+                                <input type="number" id="postage" placeholder="3.00" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="fees">Platform fees</label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol" aria-hidden="true">£</span>
+                                <input type="number" id="fees" placeholder="2.00" min="0" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="calculateProfit()">Calculate Profit</button>
+                </div>
+
+                <div id="result" role="status" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+function calculateProfit() {
+
+    const buying = Number(document.getElementById("buying").value);
+    const selling = Number(document.getElementById("selling").value);
+    const postage = Number(document.getElementById("postage").value);
+    const fees = Number(document.getElementById("fees").value);
+
+    const profit = selling - buying - postage - fees;
+
+    const margin = selling > 0
+        ? (profit / selling) * 100
+        : 0;
+
+    const result = document.getElementById("result");
+
+    result.classList.add("has-result");
+    result.classList.toggle("loss", profit < 0);
+
+    result.innerHTML =
+        '<span class="result-profit">Your profit is: £' + profit.toFixed(2) + '</span>' +
+        '<span class="result-margin">Profit margin: ' + margin.toFixed(2) + '%</span>';
+}
+
+    </script>
+
+</body>
+</html>
