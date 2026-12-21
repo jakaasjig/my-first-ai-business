@@ -440,7 +440,7 @@
                             </div>
                         </div>
 
-                        <button type="button" onclick="generateProductDescription()">Generate Description</button>
+                        <button id="generateDescriptionButton" type="button" onclick="generateProductDescription()">Generate Description</button>
                     </div>
 
                     <div class="description-output-panel">
@@ -478,30 +478,49 @@ function calculateProfit() {
         '<span class="result-margin">Profit margin: ' + margin.toFixed(2) + '%</span>';
 }
 
-function generateProductDescription() {
+async function generateProductDescription() {
     const productName = document.getElementById("productName").value.trim();
     const brand = document.getElementById("brand").value.trim();
     const size = document.getElementById("size").value.trim();
     const condition = document.getElementById("condition").value;
     const status = document.getElementById("generatorStatus");
+    const generateButton = document.getElementById("generateDescriptionButton");
 
     if (!productName || !brand || !size || !condition) {
         status.textContent = "Please enter the product name, brand, size, and condition.";
         return;
     }
 
-    const conditionDetails = {
-        "New with tags": "It is new with its original tags attached.",
-        "New without tags": "It is new and has not been worn, but does not have its original tags.",
-        "Very good": "It is in very good condition.",
-        "Good": "It is in good condition.",
-        "Satisfactory": "It is in satisfactory condition."
-    };
+    generateButton.disabled = true;
+    status.textContent = "Generating your description. Please wait...";
 
-    document.getElementById("generatedDescription").value =
-        "Discover this " + brand + " " + productName + " in size " + size + ". " +
-        conditionDetails[condition] + " A versatile piece to add to your wardrobe.";
-    status.textContent = "Description generated. You can edit it before copying.";
+    try {
+        const response = await fetch("https://hidden-unit-f3d3.me4ji.workers.dev", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ productName, brand, size, condition })
+        });
+
+        if (!response.ok) {
+            status.textContent = "The description service returned an error (HTTP " + response.status + "). Please try again.";
+            return;
+        }
+
+        const result = await response.json();
+        if (!result || typeof result.description !== "string" || !result.description.trim()) {
+            status.textContent = "The description service returned an unexpected response. Please try again.";
+            return;
+        }
+
+        document.getElementById("generatedDescription").value = result.description;
+        status.textContent = "Description generated. You can copy it now.";
+    } catch (error) {
+        status.textContent = "We couldn't generate your description right now. Please try again.";
+    } finally {
+        generateButton.disabled = false;
+    }
 }
 
 function copyProductDescription() {
