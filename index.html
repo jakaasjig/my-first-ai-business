@@ -436,6 +436,14 @@
                                     <option value="Very good">Very good</option>
                                     <option value="Good">Good</option>
                                     <option value="Satisfactory">Satisfactory</option>
+                                                               </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="platform">Selling platform</label>
+                                <select class="product-select" id="platform">
+                                    <option value="ebay">eBay</option>
+                                    <option value="vinted">Vinted</option>
                                 </select>
                             </div>
                         </div>
@@ -483,6 +491,7 @@ async function generateProductDescription() {
     const brand = document.getElementById("brand").value.trim();
     const size = document.getElementById("size").value.trim();
     const condition = document.getElementById("condition").value;
+    const platform = document.getElementById("platform").value;
     const status = document.getElementById("generatorStatus");
     const generateButton = document.getElementById("generateDescriptionButton");
 
@@ -500,7 +509,7 @@ async function generateProductDescription() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ productName, brand, size, condition })
+            body: JSON.stringify({ productName, brand, size, condition, platform })
         });
 
         if (!response.ok) {
